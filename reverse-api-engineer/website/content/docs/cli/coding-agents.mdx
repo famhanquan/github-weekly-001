@@ -1,0 +1,48 @@
+---
+title: Coding agents
+pageTitle: API Reverse Engineering for AI Coding Agents
+description: Teach your coding assistant to find a saved client or build one with rae.
+---
+
+Install the [project skill](https://github.com/kalil0321/reverse-api-engineer/tree/main/skills/reverse-api-engineer) when you want Claude Code, Codex, Cursor, OpenCode or another compatible assistant to use rae from your project.
+
+```bash
+npx skills add kalil0321/reverse-api-engineer
+```
+
+The skill gives your assistant instructions. It also needs the [installed CLI](/docs/installation) and access to your [SDK](/docs/configuration/sdks).
+
+## Ask for a client
+
+```text
+Look for a saved client for https://example.com/jobs.
+I need the title, location and application URL for each opening.
+If we need a new capture, show me the dry run first.
+Ask before running code or installing dependencies.
+```
+
+## Follow the work
+
+<Steps>
+  <Step>
+    ### Look for an existing client
+
+    The skill guides your assistant to check the installed version and search history. If a saved client almost fits and the run has a HAR recording, [engineer mode](/docs/modes/engineer) can revise it.
+  </Step>
+  <Step>
+    ### Plan a new capture
+
+    For new work, the skill walks through a dry run, a streamed capture and verification. It recommends a headless browser for public test pages.
+
+    Your assistant and the agent inside rae can have different permissions. Choose the [browser and profile](/docs/configuration/agent) together before giving the agent access to your Chrome.
+  </Step>
+  <Step>
+    ### Ask what worked
+
+    Ask for the run ID, client path, operations tested and any gaps. Use that summary to decide what to copy into your project.
+  </Step>
+</Steps>
+
+## If you're writing a wrapper
+
+Wait for the [final result](/docs/cli/scripted-usage), read the [report](/docs/cli/report) and confirm the client file exists. The file count also includes supporting files.

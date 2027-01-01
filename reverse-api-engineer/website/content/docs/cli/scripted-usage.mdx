@@ -1,0 +1,162 @@
+---
+title: Scripted usage
+pageTitle: Run the CLI from Scripts and Read JSON Results
+description: Find runs, stream progress and use JSON results in a script.
+---
+
+Use `--json` when a script needs to read a result. For example, find the five most recent runs whose prompts mention jobs.
+
+```bash
+reverse-api-engineer list --search jobs --limit 5 --json
+```
+
+You get an array, newest first. If nothing matches, rae prints `[]`.
+
+## Find a client
+
+```bash
+reverse-api-engineer show --json
+```
+
+`show` prints the latest history entry. Pass an exact ID, as in `reverse-api-engineer show abc123def456 --json`, to look up a particular run. Use your own ID in the examples below.
+
+| Option for `list` | What it does |
+| --- | --- |
+| `--full` | Expand the terminal table. |
+| `-s`, `--search` | Match part of the prompt, ignoring case. |
+| `--model` | Match part of the model name, ignoring case. |
+| `-m`, `--mode` | Match the stored mode exactly, such as `manual`, `auto`, `chrome-mcp` or `agent-browser`. Here `-m` means mode. |
+| `-n`, `--limit` | Keep up to this many entries after filtering. Use a positive integer. |
+
+`list --json` returns `run_id`, `prompt`, `timestamp`, `model`, `mode`, `sdk`, `cost`,
+`script_dir`, `files`, `file_count` and `local_path` for each run.
+Look at `script_dir` and `files` for the original output. `list` and `show` report `local_path` only for a single matching project copy.
+If names or contents differ, or rae cannot identify the copy, the value is `null`.
+
+On success, `show --json` adds these fields.
+
+| Fields | Meaning |
+| --- | --- |
+| `url` | Starting address when recorded. |
+| `input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens` | Saved usage. Missing counts appear as zero. |
+| `har_dir`, `har_entries`, `messages_path` | Recording directory, request count when readable and message log path. |
+| `har_dir_exists`, `messages_path_exists`, `script_dir_exists` | Whether each path exists. |
+| `schema_version`, `status`, `error`, `error_kind` | Format and result of the lookup. |
+
+## Plan a run
+
+```bash
+reverse-api-engineer agent --headless -u https://example.com/jobs -p "List open roles" --dry-run
+```
+
+Both `agent` and `engineer` print a single JSON plan with `--dry-run`. Read `would_run` for the selected settings, then `checks` for each check's `name`, `status` and `message`. A `warn` still allows success, while an `error` fails the plan.
+
+- `agent` checks the prompt, URL, provider, SDK and browser tools, then tries a temporary write.
+- `engineer` checks the saved capture and SDK. [Isolation](/docs/configuration/isolated-runs) changes the checks.
+
+## Choose a format
+
+Use your own address for a live run. This starts an agent and may incur charges.
+
+```bash
+reverse-api-engineer agent --headless -u https://example.com/jobs -p "List open roles" --json
+```
+
+For `agent`, `engineer` and `run`, choose how to receive results.
+
+| Option | What to read |
+| --- | --- |
+| `--no-interactive` | Plain terminal output without CLI questions. |
+| `--json` | One result on standard output. Logs go to standard error. |
+| `--json-stream` | Newline-delimited JSON (NDJSON) with progress events and a final result. |
+
+Both JSON options imply `--no-interactive`. External sign-in dialogs still need you. Read the exit code too, since an option error can stop rae before it prints JSON.
+
+## Follow a run as it happens
+
+```bash
+reverse-api-engineer engineer abc123def456 -p "Include the application deadline" --json-stream
+```
+
+Read one JSON object per line. The line with `event: "result"` carries the final result, even if you've already seen `success` or `client_executed`.
+
+| Events you might see | What they tell you |
+| --- | --- |
+| `run_started` | The run ID (`run_id`) and SDK (`sdk`). |
+| `header`, `progress`, `tool_start`, `tool_end`, `thinking`, `thinking_block` | Progress and tool activity. Events can include tool inputs. |
+| `ask_user_skipped` | The agent skipped a question. |
+| `client_executed` | A Claude or Codex agent reported a live test. The event includes `script_path`. |
+| `success`, `error` | A progress update before the final result. |
+
+### Read the generation result
+
+These fields appear in the final result for both `agent` and `engineer`.
+
+| Field | Meaning |
+| --- | --- |
+| `schema_version`, `status` | Format number and `ok` or `error`. Success can include warnings. |
+| `run_id`, `prompt` | Run ID and command prompt when available. For `engineer` this is the supplied instruction, which may be null. |
+| `script_path` | Intended client path. A missing file at that path can trigger `engine_failure`. |
+| `report`, `warnings` | [Report and quality checks](/docs/cli/report). |
+| `usage` | Available `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens` and `total_cost_usd`. `raw` holds the original usage object when supplied. Missing usage gives `{}`. |
+| `error`, `error_kind` | Message and category, normally null on success. |
+
+`engineer` also returns `fresh`. `agent` adds `url`, `mode` (the browser provider), `har_path` (null without a recording) and `browser`.
+
+The `browser` summary can be null, including with `agent-browser`. When present, it includes `calls`, `error` and `status`.
+
+| Browser status | Meaning |
+| --- | --- |
+| `ok` | At least one call succeeded. |
+| `failed` | No call succeeded and rae recorded an error. |
+| `unused` | No call succeeded and rae recorded no error. |
+
+## Run a client
+
+```bash
+reverse-api-engineer run abc123def456 --ls --json
+reverse-api-engineer run abc123def456 --file api_client.py --json
+```
+
+1. Use an exact ID in scripts. Both `run` and [check](/docs/cli/check) try that first, then search prompts, recorded folder names and IDs.
+2. Use `--ls` to list candidates without running them. If several match, supply the exact filename with `-f` or `--file`.
+3. Put client arguments after `--`. See the [language exceptions](/docs/configuration/output) for Java and PowerShell.
+
+<Callout type="warn" title="Before you run a client">
+Review the code, dependencies and local settings. The runner starts in the file's directory outside the generation sandbox. For Python, it prepares a shared environment and installs `requirements.txt` when present, even without `--auto-install`.
+</Callout>
+
+`--auto-install` also lets rae install a recognized missing module and retry. It skips the file picker. Use `--no-interactive` to skip the run picker too.
+
+| Output | Fields and events |
+| --- | --- |
+| `run --json` | `schema_version`, `status`, `error`, `error_kind`, `identifier`, `run_id`, `script_path`, `script_args`, `returncode`, `stdout`, `stderr` and `scripts`. |
+| Each entry in `scripts` | `name`, `path`, `size` and `modified`. |
+| `run --json-stream` | Look for `run_resolved`, `script_selected`, setup and installation events, `process_started` and `process_retried`. |
+
+## Exit codes
+
+| Command | Codes |
+| --- | --- |
+| `agent`, `engineer` in scripts | `0` success, `1` run failure, `2` misuse such as a missing prompt or ID. A known run without a HAR gives `2` for ordinary engineering. An unknown run with no recording gives `1`. |
+| `--dry-run` | `0` for a passing plan, `1` for a failed check, including a missing input. Invalid options or incompatible effort can give `2` before the checks. |
+| `list`, `show` | `0` for normal output. A missing run or empty history gives `1` with `show --json` and `0` with plain `show`. |
+| `run` | `0` for success or listing, usually `1` for selection and setup failures, `2` for invalid syntax. A client can return its own nonzero exit code. |
+
+See the separate rules for [batch](/docs/cli/batch) and [check](/docs/cli/check).
+
+## Details
+
+```bash
+reverse-api-engineer --json-schema-version
+```
+
+This prints `1`. rae generates IDs with 12 hexadecimal characters. For a recording you place yourself, use up to 64 ASCII letters, digits, hyphens or underscores.
+
+### Error categories
+
+`error_kind` identifies `misuse`, `config_invalid`, `permission_denied`, `network`, `engine_failure`, `budget_exceeded`, `secret_in_output`, `interrupted` or `unknown`. A failed scan or suspected secret in generated files can turn an otherwise successful JSON result into an error.
+
+### Client environment
+
+The runner filters variables with credential-like names and known cloud or SDK prefixes. Use [`RAE_RUN_PASS_ENV`](/docs/configuration/reference) to pass specific names through.

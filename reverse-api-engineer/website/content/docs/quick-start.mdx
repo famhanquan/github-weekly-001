@@ -1,0 +1,88 @@
+---
+title: Quick start
+pageTitle: Turn a Website into an API in Minutes
+description: From an empty terminal to a client you can run.
+---
+
+You need [rae installed](/docs/installation), Google Chrome, and an agent to do the work. By default rae uses Claude, with your Claude Code sign-in or an `ANTHROPIC_API_KEY`.
+
+<Steps>
+  <Step>
+    ### Open rae
+
+    ```bash
+    reverse-api-engineer
+    ```
+
+    The conversation is above, the input bar below. Type `/` to see the commands.
+  </Step>
+  <Step>
+    ### Ask for something
+
+    Press `Shift+Tab` once to go from agent to **manual** mode, where you do the browsing. Then type what you want:
+
+    ```text
+    all the open jobs, with title, team and location
+    ```
+
+    The first time, rae asks which browser to use. Choose `rae` for a separate Chrome that keeps its own sign-ins.
+  </Step>
+  <Step>
+    ### Browse as usual
+
+    Chrome opens on a page that asks which site you want.
+
+    <Demo
+      src="/docs-media/start-page.png"
+      alt="The page that asks which site you want to turn into an API"
+      caption="The page rae opens in Chrome."
+    />
+
+    Type its address, then do what you would do by hand: search, open the next page, look at one item. rae records the requests behind each step.
+
+    Close the window when you are done.
+  </Step>
+  <Step>
+    ### Get your client
+
+    rae reads the recording, writes the client and tries it. The answer ends with the folder it is in. With Python, the default, it looks like this:
+
+    <Files>
+      <Folder name="scripts/open_jobs" defaultOpen>
+        <File name="api_client.py" />
+        <File name="README.md" />
+      </Folder>
+    </Files>
+
+    Something missing? Say so in the same conversation: "add the salary", "only jobs in Paris".
+  </Step>
+  <Step>
+    ### Run it
+
+    `/history` gives the ID of each run. Use it from any folder:
+
+    ```bash
+    reverse-api-engineer run abc123def456
+    ```
+
+    The code is yours: import it, commit it, change it.
+  </Step>
+</Steps>
+
+## Let an agent browse instead
+
+In **agent** mode, rae browses for you. Without a window, it needs no setup beyond Node.js:
+
+```bash
+reverse-api-engineer agent --headless -u https://example.com/jobs \
+  -p "All the open jobs, with title, team and location"
+```
+
+## Next
+
+<Cards>
+  <Card title="Agent mode" href="/docs/modes/agent" description="Get a good result from one sentence." />
+  <Card title="Manual mode" href="/docs/modes/manual" description="Sites with a sign-in, or a precise path." />
+  <Card title="Choose your agent" href="/docs/configuration/sdks" description="Claude, Codex, Cursor, OpenCode and others." />
+  <Card title="Use it in scripts" href="/docs/cli/scripted-usage" description="JSON in, JSON out." />
+</Cards>

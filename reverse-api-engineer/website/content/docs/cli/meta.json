@@ -1,0 +1,11 @@
+{
+  "title": "CLI reference",
+  "pages": [
+    "commands",
+    "scripted-usage",
+    "report",
+    "batch",
+    "check",
+    "coding-agents"
+  ]
+}

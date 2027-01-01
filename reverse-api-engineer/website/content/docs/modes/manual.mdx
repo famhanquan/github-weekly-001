@@ -1,0 +1,66 @@
+---
+title: Manual mode
+pageTitle: Capture Browser Traffic and Generate API Clients
+description: Browse the site yourself, and rae writes the client from what it saw.
+---
+
+In manual mode you show rae what you want by doing it. Choose it when the site needs a sign-in, or when you know exactly which clicks matter.
+
+<Steps>
+  <Step>
+    ### Say what you want
+
+    Start `reverse-api-engineer`, press `Shift+Tab` once for **manual**, and type your request.
+  </Step>
+  <Step>
+    ### Pick the site
+
+    A browser opens on a page that recalls your request and asks which site to go to. Type an address, or words to search for. The address bar works too.
+
+    <Demo
+      src="/docs-media/start-page.png"
+      alt="The page that asks which site you want to turn into an API"
+      caption="The page rae opens in Chrome."
+    />
+  </Step>
+  <Step>
+    ### Do it once by hand
+
+    Do each thing the client must know how to do: run a search, go to the next page, open one item. Let the results load before you move on.
+  </Step>
+  <Step>
+    ### Close the window
+
+    rae then writes the client. To keep the recording without writing anything, press `Esc` in the terminal instead: `/history` can turn it into a client later.
+  </Step>
+</Steps>
+
+## Which browser
+
+rae asks the first time. Change it later in `/settings`, under **manual mode browser**.
+
+| Choice | What opens | Choose it when |
+| --- | --- | --- |
+| `rae` | Your installed Chrome, with a profile of its own. It remembers the sign-ins you make there. | Most of the time. |
+| `mine` | A new window of the Chrome you are using. It takes [a short setup](/docs/configuration/agent). | You are already signed in there. |
+
+With `mine`, rae records the new window and the popups it opens. Your other windows are left alone.
+
+## Get a better client
+
+- **Show the second page.** One page is not enough to tell how the site asks for the next one.
+- **Use the filters you need.** The client knows what you have shown.
+- **Stay on topic.** A short recording is quicker to read, and costs less.
+
+<Callout type="warn" title="The recording holds your session">
+The recording keeps cookies and passwords. rae [masks recognized credentials](/docs/configuration/agent) for the model.
+Use a test account. For local processing, see [isolated runs](/docs/configuration/isolated-runs).
+</Callout>
+
+## Details
+
+- Recordings are in `~/.reverse-api/runs/har/<run_id>/recording.har`. See [output and storage](/docs/configuration/output).
+- With `rae`, every tab and popup of its browser is recorded. If another capture is using the profile, the new one gets an empty one.
+- With `mine`, accept Chrome's connection prompt within 90 seconds. A tab you move to another window is no longer recorded.
+- Without Chrome, rae can use [Playwright's Chromium](/docs/installation).
+- Manual mode needs you, so it works in the interactive session only.

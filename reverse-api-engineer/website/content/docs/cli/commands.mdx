@@ -1,0 +1,98 @@
+---
+title: Commands and keys
+pageTitle: CLI Commands and Keyboard Shortcuts
+description: Start a session, switch tasks and find the flags for each shell command.
+---
+
+Open a terminal session when you want to ask follow-up questions as rae builds your client.
+
+```bash
+reverse-api-engineer
+```
+
+You start in [agent mode](/docs/modes/agent). Type `/` to see commands, `Tab` to complete one or `Enter` to run the highlighted choice.
+
+## Start a task
+
+Try a goal like this with your own catalog address.
+
+```text
+List the products at https://example.com/catalog with their prices and currencies.
+```
+
+When rae finishes, ask for a change in the same conversation. To switch tasks, type `/new`. That closes the conversation and resets the counters.
+
+| Command | What it does |
+| --- | --- |
+| `/new` or `/clear` | Start over on a clean page. Saved history stays on disk. Press `Esc` first if work is still running. |
+| `/mode` | Choose [agent](/docs/modes/agent), [manual](/docs/modes/manual) or [engineer](/docs/modes/engineer). |
+| `/model` | Pick a Claude model. For other SDKs, use `/settings`. |
+| `/effort` | Choose a [reasoning level](/docs/configuration/models) for Claude or Codex. |
+| `/settings` | Choose your SDK, provider, browser, model, output or editor. See the [full settings reference](/docs/configuration/reference). |
+| `/help` or `/commands` | Show modes, commands and keys. |
+| `/exit` or `/quit` | Leave the session. |
+
+## Return to a run
+
+| Command | What it does |
+| --- | --- |
+| `/history` | Browse runs, costs and files. Pick a run to continue or revise. |
+| `/resume [run_id]` | Reopen a conversation by ID or choose one from the list. |
+| `/engineer [run_id]` | Choose a saved capture to revise. |
+| `/output` | Expand the session output. |
+| `/open` | Open the latest client. |
+
+To resume, you need a saved SDK session ID that the backend still recognizes. rae uses the recorded SDK, model and output location. New settings leave the current conversation’s instructions unchanged.
+
+## Open files and copy text
+
+Click a full file path in an answer to open it. In `/settings`, choose **open files with** to use Cursor, VS Code, Windsurf or Zed. Otherwise rae opens the file in your system's default app.
+
+Click a link to follow it or drag over text to copy it.
+
+## Keyboard shortcuts
+
+| Input | Action |
+| --- | --- |
+| `Enter` | Send a message. During a run, rae may queue it. |
+| `Esc` | Close a menu or stop the run. |
+| `↑` and `↓` | Recall prompts or move through choices. Use `Space` for multiple answers when offered, or type your own. |
+| `Shift+Tab` | Cycle through agent, manual and engineer. |
+| `Ctrl+E` | Cycle through effort levels on a supported Claude model. |
+| `Ctrl+O` | Expand the output. |
+| `PageUp`, `PageDown`, mouse wheel, `End` | Scroll through the conversation. `End` jumps to the latest output. |
+| `Ctrl+W` or `Option+Delete` | Delete a word. Set Option to send Meta. |
+| `Ctrl+U` | Delete to the start of the input. |
+| `Ctrl+C` | Stop the agent, then press again to quit. When it is not working, clear the input, or quit if it is empty. |
+| `Ctrl+D` | Quit. |
+
+## Shell commands
+
+```bash
+reverse-api-engineer batch --help
+```
+
+Use `-h` or `--help` on its own or after any command. At the top level, `--version` prints the installed version and `--json-schema-version` prints the JSON format version.
+
+Put the options below after the command. Each short flag stands for the long flag next to it.
+
+| Command | Options |
+| --- | --- |
+| [`agent`](/docs/modes/agent) | `-p` `--prompt`, `-u` `--url`, `-m` `--model`, `-o` `--output-dir`, `--headless`, `--dry-run`, `--no-interactive`, `--json`, `--json-stream`, `--max-cost`, `--effort`, `--sandbox`, `--show-credentials`, `--isolated` |
+| [`engineer`](/docs/modes/engineer) | `-p` `--prompt`, `--fresh`, `-m` `--model`, `-o` `--output-dir`, `--dry-run`, `--no-interactive`, `--json`, `--json-stream`, `--max-cost`, `--effort`, `--sandbox`, `--show-credentials`, `--isolated` |
+| [`batch`](/docs/cli/batch) | `-p` `--prompt`, `-j` `--parallel`, `--max-cost`, `--max-total-cost`, `--effort`, `--sandbox`, `--show-credentials`, `--resume`, `-m` `--model`, `-o` `--output-dir`, `--headless`, `--headed` |
+| [`list`](/docs/cli/scripted-usage) | `--json`, `--full`, `-n` `--limit`, `-m` `--mode`, `--model`, `-s` `--search` |
+| [`show`](/docs/cli/scripted-usage) | `--json` |
+| [`run`](/docs/cli/scripted-usage) | `-f` `--file`, `--ls`, `--no-interactive`, `--auto-install`, `--json`, `--json-stream` |
+| [`check`](/docs/cli/check) | `-f` `--file`, `--accept`, `--timeout`, `--json` |
+| [`purge`](/docs/configuration/output) | `--all`, `--older-than`, `--clients`, `--sign-ins`, `-o` `--output-dir`, `--dry-run`, `-y` `--yes`, `--json` |
+
+If a value matches a command option, use `=`, as in `--output-dir=--json`.
+
+## Details
+
+In a terminal, `agent` and `engineer` also open a session when you use them interactively. Output directory and browser options carry over to later tasks in the same mode. The session checks PyPI for updates in the background.
+
+Without a subcommand, rae needs a terminal for both input and output. Otherwise it prints help and exits with `2`.
+
+To copy a selection, rae tries `pbcopy` on macOS and `wl-copy`, `xclip` or `xsel` on Linux. Over SSH, or if those tools fail, it asks your terminal to copy the text using OSC 52.

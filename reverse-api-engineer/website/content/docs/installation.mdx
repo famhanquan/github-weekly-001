@@ -1,0 +1,94 @@
+---
+title: Installation
+pageTitle: Install Reverse API Engineer
+description: One command for rae, then your agent and your browser.
+---
+
+rae needs Python 3.11 or later.
+
+<Tabs items={['uv', 'pip']}>
+  <Tab value="uv">
+    ```bash
+    uv tool install reverse-api-engineer
+    ```
+  </Tab>
+  <Tab value="pip">
+    ```bash
+    pip install reverse-api-engineer
+    ```
+  </Tab>
+</Tabs>
+
+Then start it:
+
+```bash
+reverse-api-engineer
+```
+
+## Connect your agent
+
+rae uses the account you already have. Claude is the default: it takes your Claude Code sign-in, or an `ANTHROPIC_API_KEY`.
+
+To use another one, pick it in `/settings`. Some need an extra package:
+
+| Agent | Install |
+| --- | --- |
+| Claude, OpenCode, Cursor, agy, Hermes | Nothing more in Python |
+| Codex | `uv tool install "reverse-api-engineer[codex]"` |
+| Copilot | `uv tool install "reverse-api-engineer[copilot]"` |
+| Antigravity | `uv tool install "reverse-api-engineer[antigravity]"` |
+
+[Choose your agent](/docs/configuration/sdks) says how to sign in to each.
+
+## Prepare your browser
+
+- **You browse** ([manual mode](/docs/modes/manual)): have Google Chrome installed. That is all.
+- **An agent browses** ([agent mode](/docs/modes/agent)): have Node.js 20.19 or later, with npm. With `--headless` you are ready. To let it use your own Chrome, [turn on remote debugging](/docs/configuration/agent).
+
+Check that everything is there, without starting anything:
+
+```bash
+reverse-api-engineer agent --headless --dry-run -p "All the open jobs"
+```
+
+## Update
+
+```bash
+uv tool upgrade reverse-api-engineer   # or: pip install -U reverse-api-engineer
+```
+
+## Details
+
+### Supported systems
+
+macOS on Apple silicon and Linux. 64-bit Windows is best effort, without a guarantee: [open an issue](https://github.com/kalil0321/reverse-api-engineer/issues) if something breaks there. Intel Macs and 32-bit Windows are not supported: a package rae depends on no longer supports them.
+
+### Without Google Chrome
+
+With `rae`, manual mode tries Playwright's Chromium if Chrome is missing or fails to start.
+
+<Tabs items={['uv', 'pip']}>
+  <Tab value="uv">
+    ```bash
+    uv tool install --force --with-executables-from playwright "reverse-api-engineer[manual]"
+    playwright install chromium
+    ```
+  </Tab>
+  <Tab value="pip">
+    ```bash
+    pip install "reverse-api-engineer[manual]"
+    python -m playwright install chromium
+    ```
+  </Tab>
+</Tabs>
+
+### From source
+
+```bash
+git clone https://github.com/kalil0321/reverse-api-engineer.git
+cd reverse-api-engineer
+uv sync
+uv run reverse-api-engineer
+```
+
+`./scripts/clean_build.sh` builds the package.

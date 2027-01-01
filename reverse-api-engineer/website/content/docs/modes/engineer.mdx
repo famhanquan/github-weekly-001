@@ -1,0 +1,47 @@
+---
+title: Engineer mode
+pageTitle: Generate API Clients from Saved Recordings
+description: Change a client, or write it again, without going back to the site to browse.
+---
+
+Engineer mode starts from a recording you already have. Use it to add something to a client, or to get the same client in another language.
+
+```bash
+reverse-api-engineer engineer abc123def456 -p "Add a filter by country"
+```
+
+`/history` or `reverse-api-engineer list` gives the ID of each run.
+
+## In the session
+
+Press `Shift+Tab` until the bar says **engineer**, then type the change you want. rae works on your latest recording. `/engineer` picks another one.
+
+## Change it, or start again
+
+| You want | Do this |
+| --- | --- |
+| A change in the client | `engineer <id> -p "what to change"` |
+| Another try from the same recording | `engineer <id> --fresh` |
+| Another language | Change **output language** in `/settings`, then `engineer <id> --fresh` |
+| The result somewhere else | Add `--output-dir <folder>` |
+
+A change keeps the client's language and files. `--fresh` writes a new client in the same folder, so copy the old one first if you want to compare.
+
+## Which runs have a recording
+
+| Run | Recording |
+| --- | --- |
+| Manual mode | Yes |
+| Agent mode with `auto` | Yes |
+| Agent mode with `agent-browser` | When the agent made one |
+| Agent mode with `chrome-mcp`, the default | No |
+
+For a run without a recording, go on with its conversation instead: `/resume` in the [session](/docs/cli/commands).
+
+## Details
+
+- `--dry-run` says whether the run can be worked on, without calling a model.
+- rae [hides recognized credentials](/docs/configuration/agent) by default. `--show-credentials` lets the model see them.
+- For a recording rae has no history of, put it in `<folder>/har/<id>/recording.har` and pass `--output-dir <folder>`.
+- The cost of each change adds up in the run's history.
+- To work on a recording with a local model only, see [isolated runs](/docs/configuration/isolated-runs).

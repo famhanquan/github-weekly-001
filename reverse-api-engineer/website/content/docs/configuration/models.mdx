@@ -1,0 +1,79 @@
+---
+title: Models, effort and cost
+pageTitle: Choose an AI Model and Set Spending Limits
+description: Pick a model for a task, adjust reasoning effort and set a spending limit.
+---
+
+Use `--model` to try a model for one task without changing your saved choice. Preview the plan with the default Claude SDK.
+
+```bash
+reverse-api-engineer agent --headless --dry-run -p "List prices at https://example.com/catalog" \
+  --model claude-sonnet-5-6 --effort high
+```
+
+Look for `"model": "claude-sonnet-5-6"` in `would_run`. Your provider determines access and pricing.
+
+## Choose a model
+
+Open `/model` for Claude or `/settings` for [other SDKs](/docs/configuration/sdks). On a new `agent` or `batch` task, `-m` or `--model` passes a model ID to the SDK you already selected.
+
+For `engineer`, use the override for your SDK.
+
+| SDK | How to override the model |
+| --- | --- |
+| Claude, Codex, Cursor, Antigravity SDK | Pass `--model`. |
+| Copilot, OpenCode | Set `copilot_model` or `opencode_model`. A nonempty setting, including the default, takes priority over `--model`. |
+| Hermes, agy | Use `hermes_model` or `agy_model`. Engineering ignores `--model` for these backends. |
+| [Isolated engineering](/docs/configuration/isolated-runs) | `--model` overrides `isolated_model`. |
+
+### Claude
+
+| Family | Models in the picker |
+| --- | --- |
+| Sonnet | `claude-sonnet-5-6` (default), `claude-sonnet-5-5` |
+| Opus | `claude-opus-5-6`, `claude-opus-5-5`, `claude-opus-4-6` |
+| Haiku | `claude-haiku-5-5` |
+
+The CLI also accepts `claude-sonnet-4-6`, `claude-haiku-4-5` and other IDs that match the Claude naming pattern.
+
+### Codex
+
+Keep your account default or choose a model under **codex model**. If the new model doesn't offer your saved effort level, the picker clears it.
+
+### OpenCode
+
+1. Connect your provider, such as OpenRouter, in OpenCode.
+2. Open **opencode provider / model** and pick a connected provider and a model that supports tools. The picker marks free choices from the catalog.
+3. Start your task. rae validates the pair again before creating a session and may suggest alternatives.
+
+With the default `opencode` provider, a qualified model name can select a connected provider. The `ollama/` prefix has its own [local setup](/docs/configuration/sdks).
+
+## Set reasoning effort
+
+Use `/effort` for Claude or Codex. On supported Claude models, `Ctrl+E` cycles through levels.
+
+For `agent`, `engineer` and `batch`, `--effort` applies to the current process. rae rejects unknown levels and SDKs without effort support. Individual models may offer fewer options.
+
+| SDK | Levels accepted by the CLI |
+| --- | --- |
+| `claude` | `low`, `medium`, `high`, `xhigh`, `max`. Sonnet 4 and Opus 4.6 exclude `xhigh`. Opus 4.5 stops at `high`. Haiku 4 takes no effort. |
+| `codex` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra`. Use `/effort` for the model's actual choices. |
+| `antigravity` | `minimal`, `low`, `medium`, `high`, `xhigh`. The corresponding key is `antigravity_thinking_level`. |
+
+## Limit spending
+
+With Claude or OpenCode, use `--max-cost` to stop an ordinary `agent` or `engineer` run when reported estimated spend reaches your limit.
+
+```bash
+reverse-api-engineer engineer abc123def456 -p "Include the currency for each price" --max-cost 0.50 --json
+```
+
+Use your own recording ID and a finite dollar amount greater than zero. In a session, the limit applies separately to each run you start or reopen. In a [batch](/docs/cli/batch), it applies to each job.
+
+<Callout type="warn" title="Usage arrives after a call">
+A call in progress can take you over the limit. A `budget_exceeded` result may include usage and the path to an unfinished client. Missing usage or a zero estimate doesn't establish what the provider will charge.
+</Callout>
+
+## Details
+
+Without an override, the model chooses its default effort. The Claude display assumes `medium` for Sonnet 5.6, Opus 5.6, Opus 5.5 and Haiku 5.5. It shows `high` for other models with effort support.

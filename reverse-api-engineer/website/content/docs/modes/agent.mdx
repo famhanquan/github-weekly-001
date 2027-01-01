@@ -1,0 +1,59 @@
+---
+title: Agent mode
+pageTitle: Automatically Reverse Engineer Website APIs
+description: Say what you want, and an agent browses the site and writes the client.
+---
+
+In agent mode you write one sentence. An agent opens the site, finds the requests behind it, writes the client and tries it.
+
+```bash
+reverse-api-engineer agent --headless -u https://example.com/jobs \
+  -p "All the open jobs, with title, team and location"
+```
+
+It is also the mode you land in when you start `reverse-api-engineer` on its own.
+
+<Demo
+  src="/demo/espn.mp4"
+  alt="An agent building a client for ESPN's scoreboard"
+  caption="Last night's NBA scores, from one sentence."
+/>
+
+## Write a good request
+
+| Say | For example |
+| --- | --- |
+| Which data, field by field | "title, team, location and link" |
+| How much of it | "every page", or "the first 20" |
+| Which options you need | "with a filter by country" |
+| Where to start, with `-u` | `-u https://example.com/jobs` |
+
+Without `-u`, name the site in the sentence.
+
+## Choose the browser
+
+By default the agent uses your own Chrome, with the accounts you are signed in to. That takes [a short setup](/docs/configuration/agent) in Chrome. Add `--headless` for a separate, empty Chrome without a window and without setup.
+
+The default browser keeps no recording. To [rework a client later](/docs/modes/engineer) without browsing again, set **agent provider** to `auto` in `/settings`.
+
+## Go on from there
+
+While the agent works, `Esc` stops it. When it is done, keep talking: "also get the salary", "the second page is missing". rae goes on in the same conversation. `/new` starts over on a clean page.
+
+## Check before you start
+
+`--dry-run` tells you what is missing, without opening a browser or calling a model:
+
+```bash
+reverse-api-engineer agent --headless --dry-run -p "All the open jobs"
+```
+
+<Callout type="info" title="What the agent is allowed to do">
+It runs commands on your computer to test its code. `--sandbox` [holds it](/docs/configuration/sandbox) to the folders of the run and to public sites.
+rae [hides recognized credentials](/docs/configuration/agent) by default. `--show-credentials` lets the model see them.
+</Callout>
+
+<Cards>
+  <Card title="Set a budget" href="/docs/configuration/models" description="Model, effort and the most a run may cost." />
+  <Card title="Many sites" href="/docs/cli/batch" description="The same request on a whole list." />
+</Cards>
