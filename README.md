@@ -26,6 +26,7 @@
 
 `GitHub功能榜单/` 目录收录了一份实抓数据：GitHub Marketplace 全部 1405 个 Apps 的安装量排名、1793 个 Actions 的 Star 排名，以及 200 个高星仓库的原生功能启用率实测。
 
+- [`GitHub功能榜单/网上安装最多的功能与前十应用.md`](./GitHub功能榜单/网上安装最多的功能与前十应用.md) — 按功能类型汇总与安装量前十应用
 - [`GitHub功能榜单/GitHub仓库功能全量榜单.md`](./GitHub功能榜单/GitHub仓库功能全量榜单.md) — 汇总报告（各榜 Top 100 + 口径说明）
 - [`GitHub功能榜单/GitHub_Apps_安装量全量榜_1405.csv`](./GitHub功能榜单/GitHub_Apps_安装量全量榜_1405.csv) — Apps 全量安装量
 - [`GitHub功能榜单/GitHub_Actions_Star全量榜_1793.csv`](./GitHub功能榜单/GitHub_Actions_Star全量榜_1793.csv) — Actions 全量 Star
