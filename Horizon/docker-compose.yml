@@ -1,0 +1,21 @@
+services:
+  horizon:
+    build:
+      context: .
+      # args:
+      #   EXTRAS: openbb  # comma-separated optional extras, e.g. "openbb,litellm"
+    container_name: horizon
+    volumes:
+      - ./data:/app/data
+      - type: bind
+        source: ./.env
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      - TZ=UTC
+    restart: "no"
+    # Run daily at 8:00 AM UTC (adjust as needed)
+    # For one-time run, use: docker compose run --rm horizon
+    command: ["--hours", "24"]
